@@ -18,15 +18,27 @@
 </nav>
 <main>
   <section id="inspect" class="view active">
-    <div class="intro"><div><p class="eyebrow">COMPUTER VISION · ON-DEVICE INFERENCE</p><h2>Inspect your coffee sample.</h2><p class="muted">Upload a clear image. BeanVision segments individual beans and classifies each detected bean locally.</p></div><div class="chip">RASPBERRY PI 5 · CPU</div></div>
+    <div class="intro"><div><p class="eyebrow">COMPUTER VISION · ON-DEVICE INFERENCE</p><h2>Inspect your coffee sample.</h2><p class="muted">Upload an image or capture one directly with your device camera. BeanVision segments and classifies individual beans locally.</p></div><div class="chip">RASPBERRY PI 5 · CPU</div></div>
     <div class="layout">
       <article class="panel upload-panel">
-        <div class="panel-head"><div><p class="eyebrow">01 / INPUT</p><h3>Sample image</h3></div><span class="step">UPLOAD</span></div>
+        <div class="panel-head"><div><p class="eyebrow">01 / INPUT</p><h3>Sample image</h3></div><span class="step">IMAGE INPUT</span></div>
         <label id="dropZone" class="dropzone" for="fileInput"><div class="upload-icon">↑</div><strong>Drop an image here</strong><span>or browse your device</span><small>JPG · PNG · WEBP · Max 16 MB</small></label>
         <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-        <div id="previewWrap" class="preview-wrap hidden"><img id="preview" alt="Selected sample preview"><div id="fileName" class="muted"></div></div>
+        <div class="input-divider"><span>OR</span></div>
+        <button id="openCameraBtn" class="secondary camera-open" type="button">◎ Capture from camera</button>
+        <div id="cameraPanel" class="camera-panel hidden">
+          <video id="cameraVideo" autoplay muted playsinline></video>
+          <canvas id="cameraCanvas" class="hidden"></canvas>
+          <div class="camera-actions">
+            <button id="captureBtn" class="primary" type="button">Take photo</button>
+            <button id="switchCameraBtn" class="secondary" type="button">Switch camera</button>
+            <button id="closeCameraBtn" class="secondary" type="button">Close</button>
+          </div>
+          <p id="cameraMessage" class="camera-message muted" aria-live="polite">Allow camera access when your browser asks.</p>
+        </div>
+        <div id="previewWrap" class="preview-wrap hidden"><img id="preview" alt="Selected or captured sample preview"><div id="fileName" class="muted"></div></div>
         <div class="actions"><button id="analyzeBtn" class="primary" disabled>Analyze sample <span>→</span></button><button id="clearBtn" class="secondary">Clear</button></div>
-        <p id="message" class="message muted" aria-live="polite">Select an image to begin.</p>
+        <p id="message" class="message muted" aria-live="polite">Upload an image or capture one to begin.</p>
       </article>
       <article class="panel result-panel">
         <div class="panel-head"><div><p class="eyebrow">02 / OUTPUT</p><h3>Inspection result</h3></div><span class="step">RESULTS</span></div>
