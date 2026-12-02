@@ -1,0 +1,56 @@
+app:
+  name: "BeanVision AI — Raspberry Pi 5"
+  host: "0.0.0.0"
+  port: 5000
+  max_upload_mb: 16
+  max_side_px: 4096
+  allowed_extensions: ["jpg", "jpeg", "png", "webp"]
+
+models:
+  segmentation: "models/segmentation/best_verified_1024.onnx"
+  dinov2: "models/dinov2/dinov2_base_cls.onnx"
+  classifier: "models/mlp/mlp_classifier.onnx"
+
+segmentation:
+  input_size: 1024
+  confidence: 0.25
+  iou: 0.35
+  max_detections: 100
+  mask_threshold: 0.50
+
+dinov2:
+  input_size: 224
+  resize_shortest_edge: 256
+  batch_size: 4
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+
+classification:
+  feature_dimension: 768
+  low_confidence_threshold: 0.60
+
+classes:
+  - cut
+  - good
+  - husk
+  - immature
+  - parchment
+  - partial-black
+  - shell
+
+reported_metrics:
+  source: "Original research notebook; MLP evaluated on 215 held-out bean feature vectors"
+  accuracy: 0.8977
+  macro_f1: 0.89
+  note: "Research metrics, not Raspberry Pi end-to-end metrics."
+
+quality:
+  # Provisional engineering penalties; not official coffee grading standards.
+  defect_penalties:
+    good: 0
+    cut: 15
+    husk: 10
+    immature: 20
+    parchment: 10
+    partial-black: 25
+    shell: 15

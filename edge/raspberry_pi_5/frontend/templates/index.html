@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BeanVision AI | Edge Inspection</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="mark">BV</div><div><h1>BeanVision <span>AI</span></h1><p>COFFEE BEAN QUALITY INSPECTION · EDGE EDITION</p></div></div>
+  <div class="status"><i id="statusDot"></i><span id="statusText">Checking models…</span></div>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-view="inspect">Inspection</button>
+  <button class="tab" data-view="analytics">Session analytics</button>
+  <button class="tab" data-view="models">Model information</button>
+  <button class="tab" data-view="about">About</button>
+</nav>
+<main>
+  <section id="inspect" class="view active">
+    <div class="intro"><div><p class="eyebrow">COMPUTER VISION · ON-DEVICE INFERENCE</p><h2>Inspect your coffee sample.</h2><p class="muted">Upload a clear image. BeanVision segments individual beans and classifies each detected bean locally.</p></div><div class="chip">RASPBERRY PI 5 · CPU</div></div>
+    <div class="layout">
+      <article class="panel upload-panel">
+        <div class="panel-head"><div><p class="eyebrow">01 / INPUT</p><h3>Sample image</h3></div><span class="step">UPLOAD</span></div>
+        <label id="dropZone" class="dropzone" for="fileInput"><div class="upload-icon">↑</div><strong>Drop an image here</strong><span>or browse your device</span><small>JPG · PNG · WEBP · Max 16 MB</small></label>
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <div id="previewWrap" class="preview-wrap hidden"><img id="preview" alt="Selected sample preview"><div id="fileName" class="muted"></div></div>
+        <div class="actions"><button id="analyzeBtn" class="primary" disabled>Analyze sample <span>→</span></button><button id="clearBtn" class="secondary">Clear</button></div>
+        <p id="message" class="message muted" aria-live="polite">Select an image to begin.</p>
+      </article>
+      <article class="panel result-panel">
+        <div class="panel-head"><div><p class="eyebrow">02 / OUTPUT</p><h3>Inspection result</h3></div><span class="step">RESULTS</span></div>
+        <div id="emptyState" class="empty"><div class="empty-art">◉</div><strong>Your results will appear here</strong><p>Segmentation overlay, class distribution and visual assessment.</p></div>
+        <div id="resultContent" class="hidden">
+          <img id="annotated" class="annotated" alt="Annotated segmentation and classification result">
+          <div class="metric-row"><div class="metric"><strong id="beanCount">—</strong><span>Beans classified</span></div><div class="metric"><strong id="duration">—</strong><span>Inference time</span></div><div class="metric"><strong id="goodPct">—</strong><span>Predicted good</span></div></div>
+          <div class="quality"><div class="quality-top"><div><p class="eyebrow">EXPERIMENTAL VISUAL INDICATOR</p><h4 id="qualityCategory">—</h4></div><strong id="qualityScore">—</strong></div><p id="qualityNote" class="muted"></p></div>
+        </div>
+      </article>
+    </div>
+    <div class="lower-grid">
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">03 / DISTRIBUTION</p><h3>Predicted bean classes</h3></div></div><div id="classBars" class="bars muted">No analysis yet.</div></article>
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">04 / DETAILS</p><h3>Per-bean predictions</h3></div></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Predicted class</th><th>Confidence</th><th>Detector</th></tr></thead><tbody id="detectionsBody"><tr><td colspan="4" class="muted">No predictions yet.</td></tr></tbody></table></div></article>
+    </div>
+  </section>
+
+  <section id="analytics" class="view">
+    <div class="intro"><div><p class="eyebrow">SESSION OVERVIEW</p><h2>Inspection analytics.</h2><p class="muted">Statistics accumulated since this server process started.</p></div><button id="resetSession" class="secondary">Reset session</button></div>
+    <div class="stats-grid"><div class="panel stat"><span>Images analyzed</span><strong id="sessionImages">0</strong></div><div class="panel stat"><span>Beans classified</span><strong id="sessionBeans">0</strong></div><div class="panel stat"><span>Average inference</span><strong id="sessionAverage">—</strong></div><div class="panel stat"><span>Failed requests</span><strong id="sessionFailed">0</strong></div></div>
+    <article class="panel"><h3>Session class distribution</h3><div id="sessionBars" class="bars muted">No images analyzed this session.</div></article>
+  </section>
+
+  <section id="models" class="view">
+    <div class="intro"><div><p class="eyebrow">EDGE RUNTIME</p><h2>Model information.</h2><p class="muted">Three ONNX models, executed sequentially on the Raspberry Pi CPU.</p></div></div>
+    <article class="panel"><div id="modelInfo" class="model-grid">Loading model information…</div></article>
+  </section>
+
+  <section id="about" class="view">
+    <div class="intro"><div><p class="eyebrow">PROJECT NOTES</p><h2>About BeanVision AI.</h2><p class="muted">A research prototype for coffee bean visual inspection.</p></div></div>
+    <article class="panel prose"><h3>How it works</h3><ol><li><b>YOLOv8n-seg</b> locates individual beans and predicts segmentation masks.</li><li><b>Mask processing</b> suppresses background pixels and creates a normalized crop for each bean.</li><li><b>DINOv2-base</b> extracts a 768-dimensional CLS representation.</li><li><b>CoffeeMLP</b> classifies each feature vector into one of seven visual categories.</li><li><b>Sample summary</b> aggregates predictions and displays a provisional visual indicator.</li></ol><p class="notice">Research prototype only. Softmax scores are not calibrated probabilities. The visual quality score uses provisional penalties and is not an official coffee grade or certified grading result.</p></article>
+  </section>
+</main>
+<footer>BEANVISION AI <span>·</span> LOCAL EDGE INFERENCE <span>·</span> RESEARCH PROTOTYPE</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body></html>

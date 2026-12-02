@@ -1,5 +1,5 @@
-numpy
-Pillow
-onnxruntime
-Flask
-PyYAML
+numpy>=1.26,<3
+Pillow>=10.0
+onnxruntime>=1.17
+Flask>=3.0
+PyYAML>=6.0
