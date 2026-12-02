@@ -1,5 +1,5 @@
 const $ = (s) => document.querySelector(s);
-const state = { file: null, previewUrl: null, lastResult: null };
+const state = { file: null, previewUrl: null, lastResult: null, stream: null, facingMode: "environment" };
 
 function setMessage(text, kind = "muted") {
   const el = $("#message");
@@ -36,6 +36,57 @@ function selectFile(file) {
   $("#fileName").textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB`;
   $("#analyzeBtn").disabled = false;
   setMessage("Image ready for analysis.");
+}
+async function openCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    $("#cameraMessage").textContent = "Camera access is unavailable. Open this page through HTTPS or localhost, then try again.";
+    $("#cameraMessage").className = "camera-message error";
+    $("#cameraPanel").classList.remove("hidden");
+    return;
+  }
+  stopCamera();
+  try {
+    state.stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    $("#cameraVideo").srcObject = state.stream;
+    $("#cameraPanel").classList.remove("hidden");
+    $("#cameraMessage").textContent = "Camera is ready. Position the beans and take a photo.";
+    $("#cameraMessage").className = "camera-message muted";
+    $("#captureBtn").disabled = false;
+  } catch (err) {
+    $("#cameraPanel").classList.remove("hidden");
+    const reason = err.name === "NotAllowedError" ? "Camera permission was denied. Allow camera access in your browser settings." :
+      err.name === "NotFoundError" ? "No camera was found on this device." : `Could not open camera: ${err.message || err.name}`;
+    $("#cameraMessage").textContent = reason;
+    $("#cameraMessage").className = "camera-message error";
+  }
+}
+function stopCamera() {
+  if (state.stream) state.stream.getTracks().forEach((track) => track.stop());
+  state.stream = null;
+  if ($("#cameraVideo")) $("#cameraVideo").srcObject = null;
+  if ($("#captureBtn")) $("#captureBtn").disabled = true;
+}
+function capturePhoto() {
+  const video = $("#cameraVideo");
+  if (!state.stream || !video.videoWidth) {
+    $("#cameraMessage").textContent = "Camera is still starting. Please wait a moment.";
+    return;
+  }
+  const canvas = $("#cameraCanvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+  canvas.toBlob((blob) => {
+    if (!blob) return setMessage("Could not capture the photo. Please try again.", "error");
+    const file = new File([blob], `beanvision-camera-${Date.now()}.jpg`, { type: "image/jpeg" });
+    stopCamera();
+    $("#cameraPanel").classList.add("hidden");
+    selectFile(file);
+    $("#fileName").textContent = `Captured from camera · ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+  }, "image/jpeg", 0.92);
 }
 function renderBars(target, counts) {
   target.replaceChildren();
@@ -102,12 +153,14 @@ async function analyze() {
 }
 function clearImage() {
   state.file = null;
+  stopCamera();
+  $("#cameraPanel").classList.add("hidden");
   if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
   state.previewUrl = null;
   $("#fileInput").value = "";
   $("#previewWrap").classList.add("hidden");
   $("#analyzeBtn").disabled = true;
-  setMessage("Select an image to begin.");
+  setMessage("Upload an image or capture one to begin.");
 }
 async function loadSession() {
   const s = await (await fetch("/api/session/summary")).json();
@@ -147,9 +200,20 @@ $("#dropZone").addEventListener("dragleave", () => $("#dropZone").classList.remo
 $("#dropZone").addEventListener("drop", (e) => {
   e.preventDefault(); $("#dropZone").classList.remove("drag"); selectFile(e.dataTransfer.files[0]);
 });
+$("#openCameraBtn").addEventListener("click", openCamera);
+$("#captureBtn").addEventListener("click", capturePhoto);
+$("#switchCameraBtn").addEventListener("click", () => {
+  state.facingMode = state.facingMode === "environment" ? "user" : "environment";
+  openCamera();
+});
+$("#closeCameraBtn").addEventListener("click", () => {
+  stopCamera();
+  $("#cameraPanel").classList.add("hidden");
+});
 $("#analyzeBtn").addEventListener("click", analyze);
 $("#clearBtn").addEventListener("click", clearImage);
 $("#resetSession").addEventListener("click", async () => {
   await fetch("/api/session/reset", { method: "POST" }); await loadSession();
 });
+window.addEventListener("pagehide", stopCamera);
 pollHealth();
