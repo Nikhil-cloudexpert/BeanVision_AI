@@ -25,7 +25,7 @@ from sklearn.metrics import (
 ROOT = Path(__file__).resolve().parent.parent
 
 TEST_FILE = ROOT / "data" / "processed" / "test_data.npz"
-MODEL_FILE = ROOT / "models" / "MLP" / "mlp_classifier.pth"
+MODEL_FILE = ROOT / "models" / "mlp" / "mlp_classifier.pth"
 
 OUTPUT_DIR = ROOT / "outputs"
 CM_DIR = OUTPUT_DIR / "confusion_matrix"
