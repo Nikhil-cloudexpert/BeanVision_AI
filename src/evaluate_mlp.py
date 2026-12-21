@@ -66,7 +66,7 @@ class CoffeeMLP(nn.Module):
             nn.Linear(512, 256),   # model.4
             nn.BatchNorm1d(256),   # model.5
             nn.ReLU(),             # model.6
-            nn.Dropout(0.3),       # model.7
+            nn.Dropout(0.2),       # model.7
             nn.Linear(256, 7),     # model.8
         )
 
