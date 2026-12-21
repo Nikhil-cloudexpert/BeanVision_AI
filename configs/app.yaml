@@ -6,7 +6,7 @@ segmentation:
   conf: 0.5
 
 dinov2_dir: "models/DINOV2/dinov2-base"
-mlp_checkpoint: "models/MLP/mlp_classifier.pth"
+mlp_checkpoint: "models/mlp/mlp_classifier.pth"
 
 device: "cpu"  # Change to "cuda" if supported and configured
 
